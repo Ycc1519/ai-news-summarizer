@@ -31,8 +31,8 @@
         </div>
         <p class="hero-note">模型下載完成後，即可透過本機 Ollama 產生摘要。</p>
       </div>
-      <div class="terminal" aria-label="命令列靜態展示">
-        <div class="terminal-bar"><span aria-hidden="true">● ● ●</span><span>本機執行 / 靜態展示</span></div>
+      <div class="terminal" aria-label="命令列操作示意">
+        <div class="terminal-bar"><span aria-hidden="true">● ● ●</span><span>本機執行 / 操作示意</span></div>
         <div class="terminal-body">
           <p class="command"><span>$</span> uv run ai-news-summarizer</p>
           <p class="muted">請貼上新聞內容，完成後輸入<br>單獨一行 /end：</p>
@@ -56,13 +56,14 @@
     </section>
 
     <section id="demo" class="section wrap" aria-labelledby="demo-title">
-      <div class="section-heading"><div><p class="eyebrow">閱讀前後 / DEMO</p><h2 id="demo-title">一則新聞，快速掌握。</h2></div><span class="badge">靜態展示 · 非即時生成</span></div>
-      <p class="section-intro">以下為虛構新聞與預先撰寫的摘要，僅示範輸出形式；本頁不會呼叫模型。</p>
+      <div class="section-heading"><div><p class="eyebrow">閱讀前後 / DEMO</p><h2 id="demo-title">一則新聞，快速掌握。</h2></div><span class="badge">真實模型輸出 · 已保存</span></div>
+      <p class="section-intro">左側為虛構示範新聞；右側是將這則新聞送入本機 Ollama 後，由模型實際產生並保存於 <a class="text-link" href="data/demo-summary.json"><code>docs/data/demo-summary.json</code></a> 的結果，未經人工修改。本頁只讀取保存的結果，不會即時呼叫模型。</p>
       <div class="demo-grid">
-        <article class="news-panel"><div class="panel-label"><span>輸入 / 示範新聞</span><span>虛構內容</span></div><h3>城市圖書館試辦 AI 館藏搜尋</h3><p>某城市圖書館宣布，下月起在兩間分館試辦人工智慧館藏搜尋服務。讀者可用日常語言描述想閱讀的主題，由系統推薦館內書籍，並顯示推薦理由。</p><p>試辦為期三個月，期間仍保留原有的關鍵字搜尋與館員諮詢服務。圖書館將蒐集使用者回饋，評估推薦的準確度與使用便利性，再決定是否擴大到其他分館。目前尚未公布全面上線日期。</p><div class="source-note">示例素材，並非真實新聞報導。</div></article>
-        <article class="summary-panel"><div class="panel-label"><span><span class="status-dot" aria-hidden="true"></span>輸出 / 摘要結果</span><span>繁體中文</span></div><h3>圖書館試辦 AI 搜書，三個月後評估擴大</h3><ol class="points"><li>兩間分館下月起試辦 AI 搜尋，可用日常語言尋找館藏。</li><li>試辦三個月，保留關鍵字搜尋及館員諮詢。</li><li>依回饋評估準確度與便利性，尚無全面上線日期。</li></ol><div class="summary-text"><h4>100 字以內摘要</h4><p>城市圖書館將在兩間分館試辦 AI 館藏搜尋三個月，支援自然語言查詢，並保留既有服務。後續將依使用者回饋評估是否擴大，尚未公布全面上線日期。</p></div></article>
+        <article class="news-panel"><div class="panel-label"><span>輸入 / 示範新聞</span><span>虛構內容</span></div><h3 id="demo-news-title">載入中……</h3><div id="demo-news-body"></div><div class="source-note">示例素材，並非真實新聞報導。</div></article>
+        <article class="summary-panel"><div class="panel-label"><span><span class="status-dot" aria-hidden="true"></span>輸出 / 模型摘要</span><span id="demo-model">—</span></div><h3 id="demo-title-out">載入中……</h3><ol class="points" id="demo-points"></ol><div class="summary-text"><h4>100 字以內摘要</h4><p id="demo-summary"></p></div><div class="source-note" id="demo-meta"></div></article>
       </div>
-      <p class="caption">實際摘要由本機模型產生，內容可能有誤，請對照原文確認。</p>
+      <noscript><p class="caption">請啟用 JavaScript 以顯示保存的模型輸出，或直接開啟 data/demo-summary.json。</p></noscript>
+      <p class="caption">摘要由本機模型產生，內容可能有誤，請對照原文確認。</p>
     </section>
 
     <section id="architecture" class="section architecture" aria-labelledby="architecture-title">
@@ -100,7 +101,7 @@ ollama pull qwen2.5:3b</code></pre></div></article>
           <span class="step-number">01</span>
           <div>
             <h3>用了什麼工具、用在哪裡？</h3>
-            <p>Codex 協助撰寫 Python 摘要工具、錯誤處理、mock 測試、GitHub Actions、README 與這個靜態網站，也協助查找並修正執行問題。Ollama 負責在本機執行 Qwen2.5，實際新聞摘要預設由 <code>qwen2.5:3b</code> 產生。</p>
+            <p>Codex 協助撰寫 Python 摘要工具、錯誤處理、mock 測試、GitHub Actions、README 與這個網站，也協助查找並修正執行問題。Ollama 負責在本機執行 Qwen2.5，實際新聞摘要預設由 <code>qwen2.5:3b</code> 產生。</p>
           </div>
         </article>
         <article>
@@ -115,8 +116,8 @@ ollama pull qwen2.5:3b</code></pre></div></article>
           <span class="step-number">03</span>
           <div>
             <h3>如何驗證、還有哪些限制？</h3>
-            <p>Codex 依開發者要求執行 13 個 mock 測試，全部通過；也用本機 Qwen2.5 實際產生摘要，修正後的該次輸出保留了「下月」與「兩間分館」。GitHub 測試、Pages 自動部署及公開網址也已查核成功。這些檢查由 Codex 執行，不代表開發者已逐項親自操作。</p>
-            <p>本頁的虛構新聞與靜態摘要由 Codex 協助撰寫，並非保存的真實模型輸出。格式通過仍不保證事實正確，使用者需對照原文確認日期、數字與推論。</p>
+            <p>Codex 依開發者要求執行 13 個 mock 測試，全部通過；也用本機 Qwen2.5 實際產生摘要，修正後的該次輸出保留了「下月」與「兩間分館」。網站由 GitHub Actions workflow 在測試與輸出檢查通過後部署。這些檢查由 Codex 執行，不代表開發者已逐項親自操作。</p>
+            <p>本頁示範新聞為虛構內容；右側摘要是 qwen2.5:3b 實際產生並保存的輸出，由 <code>scripts/generate_demo.py</code> 產生。格式通過仍不保證事實正確，使用者需對照原文確認日期、數字與推論。</p>
           </div>
         </article>
       </div>
@@ -124,6 +125,38 @@ ollama pull qwen2.5:3b</code></pre></div></article>
     </section>
   </main>
 
-  <footer class="wrap site-footer"><div><a class="brand" href="#">AI News Summarizer</a><p>讀懂新聞，從重點開始。</p></div><div><a class="text-link" href="https://github.com/Ycc1519/ai-news-summarizer">GitHub Repository ↗</a><p><a href="#ai-usage">AI 使用說明</a> · 靜態專案展示 · 實際摘要請在本機執行</p></div></footer>
+  <footer class="wrap site-footer"><div><a class="brand" href="#">AI News Summarizer</a><p>讀懂新聞，從重點開始。</p></div><div><a class="text-link" href="https://github.com/Ycc1519/ai-news-summarizer">GitHub Repository ↗</a><p><a href="#ai-usage">AI 使用說明</a> · 由 GitHub Actions 部署 · 實際摘要請在本機執行</p></div></footer>
+  <script>
+    fetch("data/demo-summary.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(response.status);
+        return response.json();
+      })
+      .then((data) => {
+        const text = (id, value) => { document.getElementById(id).textContent = value; };
+        text("demo-news-title", data.input.title);
+        const body = document.getElementById("demo-news-body");
+        data.input.body.split(/\n\s*\n/).forEach((paragraph) => {
+          const p = document.createElement("p");
+          p.textContent = paragraph.trim();
+          body.append(p);
+        });
+        text("demo-model", data.model);
+        text("demo-title-out", data.output.title);
+        const list = document.getElementById("demo-points");
+        data.output.points.forEach((point) => {
+          const li = document.createElement("li");
+          li.textContent = point;
+          list.append(li);
+        });
+        text("demo-summary", data.output.summary);
+        const time = new Date(data.generated_at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" });
+        text("demo-meta", `模型：${data.model} · Ollama ${data.ollama_version} · 產生時間：${time}（台北時間）`);
+      })
+      .catch(() => {
+        document.getElementById("demo-title-out").textContent = "無法載入保存的模型輸出";
+        document.getElementById("demo-news-title").textContent = "無法載入示範新聞";
+      });
+  </script>
 </body>
 </html>

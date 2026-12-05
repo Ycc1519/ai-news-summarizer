@@ -84,28 +84,56 @@ pyproject.toml                       # uv 專案設定與命令列入口
 uv.lock                              # uv 鎖定檔
 src/ai_news_summarizer/__init__.py    # 輸入、Ollama 呼叫及輸出
 tests/test_summarizer.py              # mock 測試
+scripts/demo_news.txt                 # 作品頁示範新聞（虛構）
+scripts/generate_demo.py              # 產生／檢查作品頁的真實模型輸出
+docs/                                 # 作品頁（GitHub Pages）
+docs/data/demo-summary.json           # 保存的真實模型輸出
+.github/workflows/tests.yml           # 測試 workflow
+.github/workflows/pages.yml           # 測試、檢查輸出並部署 Pages 的 workflow
 ```
 
 Ollama 呼叫格式參考[官方 Generate API 文件](https://docs.ollama.com/api/generate)。
 
-## 靜態展示網站與 GitHub Pages
+## 作品頁與 GitHub Pages 部署
 
-`docs/index.html` 與 `docs/style.css` 提供繁體中文專案介紹、技術架構、使用步驟及靜態摘要範例，支援手機與電腦。直接用瀏覽器開啟 `docs/index.html` 即可在本機查看，不需建置或安裝前端依賴。
+`docs/` 是作品頁，支援手機與電腦。頁面中的摘要範例**不是手寫內容**，而是把虛構示範新聞 `scripts/demo_news.txt` 送入本機 Ollama（`qwen2.5:3b`），由模型實際產生並保存於 `docs/data/demo-summary.json`，檔案中記錄模型名稱、Ollama 版本及產生時間。網頁讀取該檔顯示結果，不會即時呼叫模型，也沒有外部後端或 API 金鑰。
 
-網站中的新聞為虛構示例，摘要為預先撰寫的靜態內容。網站不會執行 Python、連線 Ollama 或即時生成摘要；實際摘要請依上述步驟在本機執行命令列程式。網站沒有外部後端、API 金鑰或付費服務。
+### 重新產生模型輸出
 
-準備部署時，請自行將 `docs/` 檔案提交並推送至 GitHub 的 `main` 分支，再依序設定：
+確認 Ollama 已啟動且已下載模型後執行：
 
-1. 開啟 [GitHub Repository](https://github.com/Ycc1519/ai-news-summarizer)。
-2. 進入 **Settings > Pages**。
-3. 在 **Build and deployment > Source** 選擇 **Deploy from a branch**。
-4. 在 **Branch** 選擇 **main**，資料夾選擇 **/docs**。
-5. 按下 **Save**，等待 GitHub Pages 部署完成。
-6. 在 Pages 設定頁查看網站網址，或到 **Actions** 查看 Pages 部署結果；成功後開啟網址確認頁面與樣式正常。
+```bash
+uv run python scripts/generate_demo.py
+```
 
-預期網站網址為 <https://Ycc1519.github.io/ai-news-summarizer/>；實際部署狀態與網址以 Pages 設定頁為準。之後推送 `main` 分支中的 `docs/` 更新，GitHub Pages 就會重新部署。此設定不需修改既有的 `.github/workflows/tests.yml`。
+程式透過 `ai_news_summarizer.summarize()` 呼叫模型並覆寫 `docs/data/demo-summary.json`。可用 `--model` 指定其他模型；只檢查已保存檔案的格式可執行：
 
-部署操作參考 [GitHub Pages 官方說明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
+```bash
+uv run python scripts/generate_demo.py --check
+```
+
+本機預覽（頁面以 `fetch` 讀取 JSON，直接開啟 HTML 檔無法載入資料）：
+
+```bash
+python3 -m http.server -d docs 8000
+```
+
+再開啟 <http://localhost:8000>。
+
+### 以 GitHub Actions workflow 部署
+
+`.github/workflows/pages.yml` 在推送到 `main` 時（或在 Actions 頁手動執行）依序：
+
+1. 安裝 uv 與 Python 3.12，同步專案。
+2. 執行全部 mock 測試。
+3. 以 `generate_demo.py --check` 確認保存的模型輸出存在且格式正確（三個重點、摘要不超過 100 字、輸入與示範新聞一致）。
+4. 使用 `actions/upload-pages-artifact` 打包 `docs/`，再以 `actions/deploy-pages` 部署。
+
+任一步驟失敗就不會部署。首次使用需在 GitHub Repository 的 **Settings > Pages > Build and deployment > Source** 選擇 **GitHub Actions**。
+
+GitHub 的雲端執行環境沒有 Ollama 與模型，因此 workflow 不重新呼叫模型，而是部署已提交、由本機模型產生的真實輸出。
+
+網站網址：<https://ycc1519.github.io/ai-news-summarizer/>。部署紀錄可在 **Actions > Deploy GitHub Pages** 查看。參考 [GitHub Pages 自訂 workflow 官方說明](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 
 ## AI 使用說明
 
@@ -113,7 +141,7 @@ Ollama 呼叫格式參考[官方 Generate API 文件](https://docs.ollama.com/ap
 
 | 工具 | 使用位置與用途 |
 | --- | --- |
-| Codex | 協助撰寫及修改 Python 命令列程式、Ollama 呼叫、錯誤處理、mock 測試、GitHub Actions 設定、README 與靜態作品頁，並協助執行檢查及排除錯誤。 |
+| Codex | 協助撰寫及修改 Python 命令列程式、Ollama 呼叫、錯誤處理、mock 測試、GitHub Actions 設定、README、作品頁與 Pages 部署 workflow，並協助執行檢查及排除錯誤。 |
 | Ollama | 在本機提供模型執行環境，接收 Python 程式送出的新聞內容。 |
 | Qwen2.5（預設 `qwen2.5:3b`） | 產生繁體中文新聞標題、三個重點及 100 字以內的摘要。 |
 
@@ -134,6 +162,6 @@ Ollama 呼叫格式參考[官方 Generate API 文件](https://docs.ollama.com/ap
 
 - 執行 `uv run python -m unittest discover -s tests -v`，13 個 mock 測試通過，涵蓋正常回應、連線錯誤、模型不存在、格式錯誤、重試次數及摘要長度邊界。
 - 將作品頁的虛構新聞送入本機 Ollama／Qwen2.5，確認命令列可成功產生摘要；修正後的該次輸出保留了「下月」及「兩間分館」。
-- 查核 GitHub Actions 的測試與 Pages 自動部署成功紀錄，並確認公開作品頁可存取。
+- 依評語將 Pages 改為 GitHub Actions workflow 部署（測試與輸出檢查通過才部署），並以 `scripts/generate_demo.py` 用本機 qwen2.5:3b 產生作品頁摘要，保存於 `docs/data/demo-summary.json`；該次輸出保留了「下月」與「三個月」。
 
-測試通過及格式正確不代表內容一定正確；日期、數字、名稱及推論仍需對照原文。作品頁的示範新聞與摘要由 Codex 協助撰寫，明確標示為靜態、虛構示例，並非保存的真實模型輸出。後續親自修改或驗證的內容，應依實際操作補充，不將 AI 代為執行的工作列為個人操作成果。
+測試通過及格式正確不代表內容一定正確；日期、數字、名稱及推論仍需對照原文。作品頁的示範新聞為虛構內容；摘要為模型真實輸出，未經人工修改。後續親自修改或驗證的內容，應依實際操作補充，不將 AI 代為執行的工作列為個人操作成果。
